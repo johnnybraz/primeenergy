@@ -40,7 +40,7 @@ export function StatusBadge({ id, status, onUpdate, onToast }: Props) {
     setSaving(true)
     const prev = status
     onUpdate(id, next)
-    const { error } = await supabase.from('leads').update({ status_prospeccao: next }).eq('id', id)
+    const { error } = await supabase.from('leads').update({ status_prospeccao: next } as never).eq('id', id)
     setSaving(false)
     if (error) {
       onUpdate(id, prev)

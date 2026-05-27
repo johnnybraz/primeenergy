@@ -1,5 +1,5 @@
 import { Users, PhoneCall, Handshake, CheckCircle2, XCircle } from 'lucide-react'
-import { STATUS_LABELS, STATUS_COLORS, type StatusProspeccao } from '../types/lead'
+import { STATUS_LABELS, type StatusProspeccao } from '../types/lead'
 import { StatusBadge } from './StatusBadge'
 import type { Lead } from '../types/lead'
 
