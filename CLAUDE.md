@@ -1,50 +1,90 @@
-# Contexto do Projeto — Painel de Prospecção Prime Energy
+# Painel Johnny — Documentação do Projeto
 
 ## O que é esse projeto
-Painel web para organizar e filtrar leads de clientes da CPFL com potencial para se tornarem clientes da Prime Energy (Energia por Assinatura e Mercado Livre de Energia).
+Painel web de prospecção de leads de energia renovável. Permite organizar, filtrar e acompanhar o status de contato com 1.387 empresas extraídas de base CNPJ (região SP).
 
 ## Stack
-- **Frontend:** React + Vite + TypeScript + Tailwind CSS
+- **Frontend:** React 19 + Vite 8 + TypeScript + Tailwind CSS v4
 - **Banco de dados:** Supabase (PostgreSQL)
-- **Deploy:** Netlify
-- **Dados:** Planilha .xlsx/.csv com ~1.360 clientes e 25 colunas
+- **Deploy:** Netlify (CI/CD automático via GitHub)
+- **Repositório:** https://github.com/johnnybraz/primeenergy
 
-## Estrutura esperada dos dados
-A planilha contém clientes da CPFL com colunas como:
-- Cidade
-- Ramo de atividade / segmento
-- Consumo (kWh ou valor da fatura)
-- CNPJ / Razão Social
-- Contato (telefone, e-mail)
-- Endereço
-- Outras colunas relevantes para prospecção
+## Credenciais Supabase
+- **URL:** https://beoltshxmoltsheuwidm.supabase.co
+- **Anon key:** no arquivo `.env` (não sobe para o GitHub)
+- **Tabela principal:** `leads`
 
-## Funcionalidades do painel
-1. **Filtros combinados:** cidade, ramo de atividade, faixa de consumo, status de contato
-2. **Busca rápida:** por nome, CNPJ ou cidade
-3. **Ordenação:** por consumo (maior para menor), cidade, ramo
-4. **Status de prospecção:** Não contatado / Contatado / Em negociação / Fechado / Sem interesse
-5. **Visualização em tabela** com colunas configuráveis
-6. **Exportar filtrados** para CSV
-7. **Contador:** total de leads e total filtrado visível sempre
+## Estrutura de pastas
+```
+src/
+  App.tsx                  — layout principal, controle de view (home/leads)
+  components/
+    Sidebar.tsx            — navegação lateral (Início + cidades)
+    Dashboard.tsx          — tela inicial com KPIs e gráficos
+    Filters.tsx            — barra de filtros (busca, status, toggle lista/card, CSV)
+    LeadsTable.tsx         — tabela com ordenação por coluna
+    LeadCard.tsx           — card compacto para view em grade
+    StatusBadge.tsx        — badge clicável que salva status no Supabase
+    Pagination.tsx         — paginação (50 por página)
+    Toast.tsx              — notificações de feedback
+  hooks/
+    useLeads.ts            — fetch de todos os leads, filtros, sort, paginação, dados do dashboard
+    useToast.ts            — sistema de toasts
+  lib/
+    supabase.ts            — cliente Supabase
+    exportCsv.ts           — exportação CSV com BOM UTF-8
+  types/
+    lead.ts                — interface Lead, StatusProspeccao, STATUS_LABELS, STATUS_COLORS
+    database.ts            — tipagem do banco para o Supabase client
+scripts/
+  import.js               — importa leads.xlsx para o Supabase (já executado, não rodar de novo)
+```
 
-## Regras importantes
-- Não modificar estrutura do banco sem avisar
-- Sempre mostrar feedback visual (loading, toast) nas operações
-- Datas e textos em pt-BR
-- Não instalar dependências sem perguntar antes
-- Implementar uma funcionalidade por vez
-- Listar arquivos antes de modificar qualquer coisa
+## Schema da tabela `leads`
+Colunas vindas da planilha: `cnpj`, `razao_social`, `nome_fantasia`, `situacao`, `data_situacao`, `data_fundacao`, `matriz_filial`, `total_filiais`, `porte`, `regime_tributario`, `natureza_juridica`, `end_logradouro`, `end_numero`, `end_bairro`, `end_municipio`, `end_estado`, `end_complemento`, `end_cep`, `atividade_principal`, `funcionarios`, `telefones`, `emails`, `socios`
 
-## Supabase
-- Tabela principal: `leads`
-- Colunas mínimas esperadas: `id`, `cidade`, `ramo`, `razao_social`, `consumo_kwh`, `fatura_valor`, `telefone`, `email`, `status`, `created_at`
-- Auth: não necessário na versão inicial (uso pessoal)
+Coluna gerada: `nome_exibicao` — usa `nome_fantasia` ou fallback para `razao_social`
+
+Colunas de prospecção: `status_prospeccao`, `observacoes`, `data_contato`
+
+Status possíveis: `nao_contatado` | `contatado` | `em_negociacao` | `fechado` | `sem_interesse`
 
 ## Identidade visual
-- Cores Prime Energy: azul `#1B4F72`, teal `#0F766E`, branco
-- Fonte: sistema (sans-serif)
-- Layout limpo, focado em produtividade
+- **Header:** `bg-slate-950` (preto)
+- **Sidebar:** `bg-slate-900` (cinza escuro)
+- **Destaque/accent:** `orange-500` (laranja)
+- **Botões primários:** `bg-orange-500`
+- **Fundo geral:** `bg-gray-100`
+- **Fonte:** sistema (sans-serif)
 
-## Objetivo final
-Ferramenta de uso pessoal para o parceiro Prime Energy organizar sua carteira de leads, priorizar quem contatar primeiro (maior consumo = maior economia = maior comissão) e registrar o andamento de cada prospecção.
+## Funcionalidades implementadas
+- Sidebar com Início e lista de cidades (colapsa ao selecionar cidade)
+- Dashboard: 5 KPIs por status, barra de progresso, top 10 cidades (barras `slate-700`), últimos atualizados
+- Tabela com ordenação por coluna, header `slate-900`, hover `orange-50`
+- Cards compactos (grade responsiva 2–4 colunas)
+- Toggle lista/card
+- Busca por nome, CNPJ ou cidade
+- Filtro por status de prospecção
+- StatusBadge inline com dropdown — salva no Supabase com toast
+- Paginação 50 leads/página
+- Exportar CSV dos leads filtrados (UTF-8 com BOM para Excel)
+
+## Deploy
+- **Netlify:** CI/CD automático — todo `git push` na branch `main` aciona rebuild
+- Variáveis de ambiente no Netlify: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
+- Arquivo `netlify.toml` configura build e redirect SPA
+
+## Comandos úteis
+```bash
+npm run dev      # inicia dev server em localhost:5173
+npm run build    # build de produção
+git add . && git commit -m "mensagem" && git push   # deploy
+```
+
+## Regras importantes
+- Não rodar `scripts/import.js` novamente — os 1.387 leads já estão no Supabase
+- Não modificar schema do banco sem avisar
+- Sempre mostrar toast de feedback nas operações
+- Textos e datas em pt-BR
+- Tailwind v4: usar `@import "tailwindcss"` no CSS (não as diretivas v3)
+- PostCSS: usar `@tailwindcss/postcss` (não `tailwindcss` direto)
