@@ -106,7 +106,7 @@ export function Dashboard({ totalCount, statusCounts, topCities, recentContacts,
                 </div>
                 <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-orange-500 rounded-full group-hover:bg-orange-600 transition-colors"
+                    className="h-full bg-slate-700 rounded-full group-hover:bg-slate-900 transition-colors"
                     style={{ width: `${(count / maxCity) * 100}%` }}
                   />
                 </div>
